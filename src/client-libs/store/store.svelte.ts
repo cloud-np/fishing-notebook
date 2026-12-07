@@ -1,6 +1,6 @@
 import type { Location, Trip, WeatherUniqKey, HourlyWeather } from "@types";
 import { actions } from "astro:actions";
-import { isBusy, updateStore } from "./decorators";
+import { isBusy } from "./decorators";
 
 class TripService {
 	trip = $state<Trip | undefined>(undefined);
@@ -9,9 +9,7 @@ class TripService {
 		this.trip = newTrip;
 	}
 
-	@isBusy()
-	@updateStore("trip")
-	async createTrip(trip: Trip & { location: Location }) {
+	createTrip = isBusy(async (trip: Trip & { location: Location }) => {
 		const { data, error } = await actions.trip.createTrip({
 			location: {
 				name: trip.location.name,
@@ -30,21 +28,22 @@ class TripService {
 			successRating: trip.rating,
 		});
 
+		let result: any = [];
 		if (data && data.success) {
-			return data.trip;
+			result = data.trip;
 		} else if (error) {
 			console.error("Failed to load trip:", error);
 		}
-		return [];
-	}
+		this.trip = result;
+		return result;
+	});
 }
 
 class WeatherService {
 	hourlyWeather = $state<HourlyWeather[] | undefined>(undefined);
 	hourlyWeatherByKey = $state<Record<WeatherUniqKey, HourlyWeather[] | undefined>>({});
 
-	@isBusy()
-	async getWeatherByDate(longitude: number, latitude: number, date: string): Promise<HourlyWeather[]> {
+	getWeatherByDate = isBusy(async (longitude: number, latitude: number, date: string): Promise<HourlyWeather[]> => {
 		const key = `${longitude}-${latitude}-${date}`;
 		if (this.hourlyWeatherByKey[key]) {
 			return this.hourlyWeatherByKey[key];
@@ -62,7 +61,7 @@ class WeatherService {
 			console.error("Failed to load weather:", error);
 		}
 		return [];
-	}
+	});
 
 	setHourlyWeather(newHourlyWeather: HourlyWeather[] | undefined) {
 		this.hourlyWeather = newHourlyWeather;

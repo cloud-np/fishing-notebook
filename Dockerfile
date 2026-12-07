@@ -1,5 +1,6 @@
 # Use Node.js 24 Alpine for smaller image size
-FROM node:24-alpine AS base
+FROM node:24.23.0-alpine AS base
+RUN apk upgrade --no-cache
 # Install pnpm
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
@@ -15,7 +16,7 @@ ARG PUBLIC_SITE_URL
 ENV PUBLIC_SITE_URL=$PUBLIC_SITE_URL
 
 # Copy package files
-COPY package.json pnpm-lock.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 # Install all dependencies (including dev) for build
 RUN pnpm install --frozen-lockfile
 
@@ -40,6 +41,7 @@ RUN adduser --system --uid 1001 astro
 # Copy package files and install production dependencies
 COPY --from=builder /app/package.json ./package.json
 COPY --from=builder /app/pnpm-lock.yaml ./pnpm-lock.yaml
+COPY --from=builder /app/pnpm-workspace.yaml /app/.npmrc ./
 
 # Install only production dependencies plus tsx for migrations (this will rebuild better-sqlite3 for Alpine)
 RUN pnpm install --prod --frozen-lockfile && pnpm add tsx

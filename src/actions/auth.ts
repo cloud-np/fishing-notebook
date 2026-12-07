@@ -1,6 +1,4 @@
 import { betterAuth } from "better-auth";
-import { passkey } from "better-auth/plugins/passkey";
-import { twoFactor } from "better-auth/plugins";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { db } from "@db/index";
 import * as schema from "@db/schema";
@@ -69,22 +67,6 @@ export const auth = betterAuth({
 			clientSecret: githubClientSecret,
 		},
 	},
-	plugins: [
-		passkey(),
-		twoFactor({
-			otpOptions: {
-				async sendOTP(user, otp) {
-					console.log(`Sending OTP to ${(user as any).email}: ${otp}`);
-					// await resend.emails.send({
-					// 	from: "Acme <no-reply@demo.better-auth.com>",
-					// 	to: user.email,
-					// 	subject: "Your OTP",
-					// 	html: `Your OTP is ${otp}`,
-					// });
-				},
-			},
-		}),
-	],
 	rateLimit: {
 		enabled: true,
 	},

@@ -1,4 +1,4 @@
-import { z } from "astro:schema";
+import { z } from "astro/zod";
 
 export const createTripSchema = z.object({
 	tripId: z.number().int().positive().optional(), // For editing existing trips

@@ -3,7 +3,7 @@ import { db } from "@db/index";
 import { locations } from "@db/schema";
 import { createAuthorizedHandler } from "src/actions/auth";
 import { eq } from "drizzle-orm";
-import { z } from "astro:schema";
+import { z } from "astro/zod";
 import type { Location } from "@types";
 import { createOrUpdateLocation } from "@db/locations/locations";
 

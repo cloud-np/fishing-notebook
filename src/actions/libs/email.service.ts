@@ -1,4 +1,4 @@
-import nodemailer from "nodemailer";
+import nodemailer, { type Transporter } from "nodemailer";
 import { Resend } from "resend";
 import { settings } from "src/settings.const";
 
@@ -10,7 +10,7 @@ export interface SendEmail {
 }
 
 export class EmailService {
-	readonly transporter: nodemailer.Transporter;
+	readonly transporter: Transporter;
 	gmailFromEmail = import.meta.env.GMAIL_USER || process.env.GMAIL_USER;
 	readonly resend: Resend;
 

@@ -14,6 +14,10 @@ import playformCompress from "@playform/compress";
 
 export default defineConfig({
 	site: settings.url,
+	security: {
+		// Trust the reverse proxy's forwarded headers only for our own domain
+		allowedDomains: [{ hostname: settings.site, protocol: "https" }],
+	},
 	integrations: [
 		sitemap(),
 		mdx(),
